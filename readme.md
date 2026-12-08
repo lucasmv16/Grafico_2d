@@ -1,8 +1,8 @@
-# Grafia
+# Grafico 2D
 
 Linguagem de desenho 2D em português. Você declara uma tela, declara formas geométricas e manda desenhá-las. O compilador valida o programa (tipos, escopo e **geometria**) e produz uma imagem SVG ou uma prévia numa janela.
 
-A Grafia é pensada para **ensinar desenho geométrico com programação**, sem a sobrecarga de uma biblioteca gráfica completa. Em vez de `pygame.draw.polygon(tela, cor, [(x1,y1), ...])`, você escreve `triangulo t = (10, 10) (100, 10) (55, 80) cor azul; desenhar t;`.
+A Grafico 2D é pensada para **ensinar desenho geométrico com programação**, sem a sobrecarga de uma biblioteca gráfica completa. Em vez de `pygame.draw.polygon(tela, cor, [(x1,y1), ...])`, você escreve `triangulo t = (10, 10) (100, 10) (55, 80) cor azul; desenhar t;`.
 
 ---
 
@@ -28,7 +28,9 @@ A Grafia é pensada para **ensinar desenho geométrico com programação**, sem 
   - [Exemplo 2 — Formas geométricas](#exemplo-2--formas-geométricas)
   - [Exemplo 3 — Triângulo retângulo de quadrados](#exemplo-3--triângulo-retângulo-de-quadrados)
 - [Debug, SVG ou os dois](#debug-svg-ou-os-dois)
+- [Testes automatizados](#testes-automatizados)
 - [Erros comuns](#erros-comuns)
+- [Documentação](#documentação)
 - [Estrutura do projeto](#estrutura-do-projeto)
 
 ---
@@ -77,7 +79,7 @@ python grafico2d.py exemplo_1.gf
 
 ## Referência da linguagem
 
-Todo programa Grafia começa com uma declaração de `tela` e termina com um `salvar`. O resto dos comandos fica no meio, na ordem em que você quer desenhar.
+Todo programa Grafico 2D começa com uma declaração de `tela` e termina com um `salvar`. O resto dos comandos fica no meio, na ordem em que você quer desenhar.
 
 Comentários usam `//` e vão até o fim da linha.
 
@@ -112,7 +114,7 @@ cor destaque = azul;
 
 ### `quadrado`
 
-Um retângulo definido por dois cantos opostos. Na Grafia, todo quadrado é alinhado aos eixos, então o primeiro canto precisa estar acima e à esquerda do segundo.
+Um retângulo definido por dois cantos opostos. Na Grafico 2D, todo quadrado é alinhado aos eixos, então o primeiro canto precisa estar acima e à esquerda do segundo.
 
 ```gf
 quadrado q = de (50, 50) ate (150, 150) cor azul;
@@ -237,7 +239,7 @@ Os limites do `repetir` precisam ser inteiros. Não é permitido `salvar` dentro
 
 ### `salvar`
 
-Grava o resultado num arquivo SVG. É obrigatório: todo programa Grafia precisa ter exatamente um `salvar`, e ele não pode estar dentro de um laço.
+Grava o resultado num arquivo SVG. É obrigatório: todo programa Grafico 2D precisa ter exatamente um `salvar`, e ele não pode estar dentro de um laço.
 
 ```gf
 salvar "meu_desenho.svg";
@@ -366,7 +368,7 @@ Saída esperada: arquivo `exemplo_3.svg` com 21 quadrados azuis (1 + 2 + 3 + 4 +
 
 ## Debug, SVG ou os dois
 
-A Grafia tem dois modos de saída, que podem ser combinados.
+A Grafico 2D tem dois modos de saída, que podem ser combinados.
 
 ### Só SVG (padrão)
 
@@ -423,6 +425,49 @@ Imprime a AST formatada antes de executar. Bom para inspecionar o parser durante
 
 ---
 
+## Testes automatizados
+
+A pasta `bateria/` contém 25 programas com erro proposital (distribuídos em 5 categorias: tipo, escopo, geométrico, limite e expressão) e 5 programas corretos de controle. O script `bateria_teste.py` executa todos, compara o resultado com o esperado e produz a Tabela I do artigo científico.
+
+### Como rodar
+
+Na raiz do projeto (onde está o `grafico2d.py`):
+
+```bash
+python bateria_teste.py
+```
+
+A saída mostra, programa por programa, se ele foi rejeitado (esperado para os 25 de erro) ou aceito (esperado para os 5 de controle), e no fim imprime a tabela-resumo:
+
+```
+| Categoria    | Prog. | Detect. | Escap. |
+|--------------|-------|---------|--------|
+| Tipo         | 5     | 5       | 0      |
+| Escopo       | 5     | 5       | 0      |
+| Geometrico   | 6     | 6       | 0      |
+| Limite       | 4     | 4       | 0      |
+| Expressao    | 5     | 5       | 0      |
+|--------------|-------|---------|--------|
+| Total        | 25    | 25      | 0      |
+
+Falsos positivos (de 5 controles): 0
+VEREDITO: 100% dos erros detectados, 0 falsos positivos.
+```
+
+### O que cada categoria testa
+
+| Categoria | O que verifica | Exemplo |
+|---|---|---|
+| **Tipo** | Expressões com operandos de tipo incompatível | `numero n = ponto + 5;` |
+| **Escopo** | Uso de variável fora do escopo ou sem declaração | `numero n = x;` (x não declarado) |
+| **Geométrico** | Formas geometricamente incoerentes | Triângulo com três vértices colineares |
+| **Limite** | Formas que não cabem na tela | Círculo com raio maior que a tela |
+| **Expressão** | Erros em tempo de execução | Divisão por zero |
+
+Os 5 programas de controle (prefixo `controle`) são formas válidas que devem ser **aceitas** pelo compilador. Se algum for rejeitado, é falso positivo (bug).
+
+---
+
 ## Erros comuns
 
 | Mensagem (resumida) | Causa |
@@ -448,17 +493,54 @@ Todas as mensagens têm o formato `arquivo:linha:coluna: erro <fase>: <descriç�
 
 ---
 
+## Documentação
+
+- **Artigo científico:** [`docs/artigo.pdf`](docs/artigo.pdf) — descrição completa da linguagem, das decisões de projeto, da implementação e da avaliação com 25 programas de erro proposital.
+- **Reprodutibilidade:** os comandos para rodar os exemplos estão na seção [Como executar](#como-executar); os comandos para rodar a bateria estão na seção [Testes automatizados](#testes-automatizados).
+
+---
+
 ## Estrutura do projeto
 
 ```
 .
 ├── grafico2d.py              # o compilador (lexer, parser, semântica, executor, saída)
 ├── README.md                 # este arquivo
-├── exemplo_1.gf              # exemplos didáticos
-├── exemplo_2.gf
-├── exemplo_3.gf
-└── docs/
-    └── especificacao.md      # especificação formal da linguagem
+├── exemplo_1.gf              # dois quadrados (pontos e cores)
+├── exemplo_2.gf              # formas geométricas (grade, círculo, triângulo, trapézio, abstrata)
+├── exemplo_3.gf              # triângulo retângulo de quadrados (repetir aninhado)
+├── bateria_teste.py          # script que roda a bateria e gera a Tabela I
+├── bateria/                  # 25 programas de erro + 5 de controle
+│   ├── 01_ponto_mais_numero.gf
+│   ├── 02_cor_em_aritmetica.gf
+│   ├── 03_campo_x_em_numero.gf
+│   ├── 04_campo_y_em_cor.gf
+│   ├── 05_ponto_vezes_numero.gf
+│   ├── 01_nao_declarado.gf
+│   ├── 02_redeclaracao.gf
+│   ├── 03_salvar_em_laco.gf
+│   ├── 04_dois_salvar.gf
+│   ├── 05_variavel_fora_do_laco.gf
+│   ├── 01_quadrado_invertido.gf
+│   ├── 02_triangulo_colinear.gf
+│   ├── 03_trapezio_sem_paralelo.gf
+│   ├── 04_abstrata_aberta.gf
+│   ├── 05_raio_negativo.gf
+│   ├── 06_raio_zero.gf
+│   ├── 01_forma_fora_da_tela.gf
+│   ├── 02_malha_nao_cabe.gf
+│   ├── 03_grade_maior_que_tela.gf
+│   ├── 04_circulo_fora.gf
+│   ├── 01_divisao_por_zero.gf
+│   ├── 02_soma_texto.gf
+│   ├── 03_multiplicacao_cor.gf
+│   ├── 04_subtracao_ponto.gf
+│   ├── 05_divisao_por_ponto.gf
+│   ├── controle01_quadrado_ok.gf
+│   ├── controle02_circulo_ok.gf
+│   ├── controle03_triangulo_ok.gf
+│   ├── controle04_trapezio_ok.gf
+└── └── controle05_abstrata_ok.gf
 ```
 
 O compilador é um único arquivo, organizado em seções separadas por comentários: `léxico`, `AST`, `sintático`, `semântico`, `execução`, `saída: SVG`, `saída: prévia` e `driver`. Cada seção corresponde a uma fase do pipeline.
@@ -477,6 +559,9 @@ python grafico2d.py exemplo_3.gf
 python grafico2d.py exemplo_2.gf --debug
 
 # 3. dois exemplos que devem ser rejeitados
-python grafico2d.py canto_invertido.gf --sem-salvar   # quadrado invertido
-python grafico2d.py tipos.gf --sem-salvar             # soma de ponto com numero
+python grafico2d.py bateria/01_quadrado_invertido.gf --sem-salvar
+python grafico2d.py bateria/01_ponto_mais_numero.gf --sem-salvar
+
+# 4. a bateria completa de testes
+python bateria_teste.py
 ```
